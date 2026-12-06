@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import EventDetailsPanel from "./EventDetailsPanel.jsx";
 
 const EVENTS_PER_PAGE = 100;
 const LONG_MESSAGE_THRESHOLD = 240;
@@ -15,6 +16,7 @@ function App() {
   const [uploadProgress, setUploadProgress] = useState(0);
   const [processing, setProcessing] = useState(false);
   const [eventPage, setEventPage] = useState(0);
+  const [selectedEvent, setSelectedEvent] = useState(null);
   const [eventIdFilter, setEventIdFilter] = useState("");
   const [sourceFilter, setSourceFilter] = useState("");
   const [startDateFilter, setStartDateFilter] = useState("");
@@ -155,6 +157,7 @@ function App() {
   const isSecurityLog = eventLogType === "security";
 
   function resetFilters() {
+    setSelectedEvent(null);
     setEventIdFilter("");
     setSourceFilter("");
     setStartDateFilter("");
@@ -164,6 +167,7 @@ function App() {
   }
 
   function toggleSeverityFilter(severity) {
+    setSelectedEvent(null);
     setSelectedSeverityFilters((selected) => (
       selected.includes(severity)
         ? selected.filter((item) => item !== severity)
@@ -174,6 +178,7 @@ function App() {
 
   function changeFilter(setFilter) {
     return (event) => {
+      setSelectedEvent(null);
       setFilter(event.target.value);
       setEventPage(0);
     };
@@ -572,7 +577,12 @@ function App() {
                 </div>
               </div>
 
-              {filteredEvents.length > 0 ? (
+              {selectedEvent ? (
+                <EventDetailsPanel
+                  event={selectedEvent}
+                  onBack={() => setSelectedEvent(null)}
+                />
+              ) : filteredEvents.length > 0 ? (
                 <>
                   <h3 className="event-table-heading" id="event-table-heading">Event details</h3>
                   <div
@@ -649,7 +659,17 @@ function App() {
                                 )}
                               </td>
                               {isKnownEventLog && <td>{event.task_category || "—"}</td>}
-                              <td className="message-cell">{messageContent}</td>
+                              <td className="message-cell">
+                                <button
+                                  className="event-details-link"
+                                  type="button"
+                                  aria-label={`View details for event ${event.event_id ?? "unknown"}`}
+                                  onClick={() => setSelectedEvent(event)}
+                                >
+                                  View details
+                                </button>
+                                {messageContent}
+                              </td>
                             </tr>
                           );
                         })}

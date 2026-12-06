@@ -274,6 +274,144 @@ input {
   font-size: 12px;
 }
 
+.event-detail-view {
+  display: grid;
+  gap: 12px;
+}
+
+.event-detail-back {
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 0;
+  border: 0;
+  color: #4268c5;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.event-detail-back:hover {
+  color: #24314c;
+}
+
+.event-detail-back:focus-visible,
+.event-details-link:focus-visible {
+  outline: 2px solid #6682dc;
+  outline-offset: 3px;
+}
+
+.event-detail-back svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.event-detail-card {
+  padding: 20px;
+  border: 1px solid #e7eaf1;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.event-detail-header {
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.event-detail-header h3 {
+  margin: 6px 0 0;
+  color: #24314c;
+  font-size: 18px;
+}
+
+.event-detail-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.event-detail-field {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #e7eaf1;
+  border-radius: 8px;
+  background: #f8f9fc;
+}
+
+.event-detail-field dt {
+  margin-bottom: 7px;
+  color: #7b8498;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.event-detail-field dd {
+  margin: 0;
+  color: #35435e;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.technical-value {
+  font-family: Consolas, monospace;
+}
+
+.event-message-panel {
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid #e7eaf1;
+  border-radius: 8px;
+  background: #f8f9fc;
+}
+
+.event-message-panel h4 {
+  margin: 0 0 8px;
+  color: #606d82;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.event-message-panel p {
+  margin: 0;
+  color: #35435e;
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.event-details-link {
+  display: block;
+  margin: 0 0 6px;
+  padding: 0;
+  border: 0;
+  color: #4268c5;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.event-details-link:hover {
+  color: #24314c;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .dashboard-upload {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
