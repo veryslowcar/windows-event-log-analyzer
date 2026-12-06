@@ -14,6 +14,10 @@ function App() {
   const [uploadProgress, setUploadProgress] = useState(0);
   const [processing, setProcessing] = useState(false);
   const [eventPage, setEventPage] = useState(0);
+  const [eventIdFilter, setEventIdFilter] = useState("");
+  const [sourceFilter, setSourceFilter] = useState("");
+  const [startDateFilter, setStartDateFilter] = useState("");
+  const [endDateFilter, setEndDateFilter] = useState("");
 
   useEffect(() => {
     function syncPage() {
@@ -35,12 +39,59 @@ function App() {
     return () => window.removeEventListener("popstate", syncPage);
   }, [summary]);
 
+  const sourceOptions = useMemo(() => {
+    if (!summary) {
+      return [];
+    }
+
+    return [...new Set(summary.events.map((event) => event.source).filter(Boolean))]
+      .sort((a, b) => a.localeCompare(b));
+  }, [summary]);
+
+  const filteredEvents = useMemo(() => {
+    if (!summary) {
+      return [];
+    }
+
+    const eventIdFilterValue = eventIdFilter.trim();
+
+    return summary.events.filter((event) => {
+      if (eventIdFilterValue && String(event.event_id ?? "") !== eventIdFilterValue) {
+        return false;
+      }
+      if (sourceFilter && event.source !== sourceFilter) {
+        return false;
+      }
+
+      const timestamp = event.timestamp;
+      if ((startDateFilter || endDateFilter) && !timestamp) {
+        return false;
+      }
+      if (timestamp) {
+        const dateMatch = timestamp.match(/^(\d{4}-\d{2}-\d{2})/);
+        const eventDate = dateMatch ? dateMatch[1] : null;
+        if (eventDate) {
+          if (startDateFilter && eventDate < startDateFilter) {
+            return false;
+          }
+          if (endDateFilter && eventDate > endDateFilter) {
+            return false;
+          }
+        } else if (startDateFilter || endDateFilter) {
+          return false;
+        }
+      }
+
+      return true;
+    });
+  }, [summary, eventIdFilter, sourceFilter, startDateFilter, endDateFilter]);
+
   const dashboardStats = useMemo(() => {
     if (!summary) {
       return { errorCount: 0, warningCount: 0, informationalCount: 0 };
     }
 
-    return summary.events.reduce(
+    return filteredEvents.reduce(
       (counts, event) => {
         if (event.severity === "Critical" || event.severity === "Error") {
           counts.errorCount += 1;
@@ -53,8 +104,8 @@ function App() {
       },
       { errorCount: 0, warningCount: 0, informationalCount: 0 },
     );
-  }, [summary]);
-  const totalEvents = summary?.events.length ?? 0;
+  }, [summary, filteredEvents]);
+  const totalEvents = filteredEvents.length;
   const otherEventCount = Math.max(
     0,
     totalEvents
@@ -82,11 +133,9 @@ function App() {
 
     return `conic-gradient(${gradientStops.join(", ")})`;
   }, [dashboardStats, otherEventCount, totalEvents]);
-  const pageCount = summary ? Math.ceil(summary.events.length / EVENTS_PER_PAGE) : 0;
+  const pageCount = Math.ceil(filteredEvents.length / EVENTS_PER_PAGE);
   const pageStart = eventPage * EVENTS_PER_PAGE;
-  const visibleEvents = summary
-    ? summary.events.slice(pageStart, pageStart + EVENTS_PER_PAGE)
-    : [];
+  const visibleEvents = filteredEvents.slice(pageStart, pageStart + EVENTS_PER_PAGE);
   const eventLogType = useMemo(() => {
     if (!summary) {
       return null;
@@ -100,6 +149,21 @@ function App() {
   const isKnownEventLog = ["application", "security", "setup", "system"].includes(eventLogType);
   const isSecurityLog = eventLogType === "security";
 
+  function resetFilters() {
+    setEventIdFilter("");
+    setSourceFilter("");
+    setStartDateFilter("");
+    setEndDateFilter("");
+    setEventPage(0);
+  }
+
+  function changeFilter(setFilter) {
+    return (event) => {
+      setFilter(event.target.value);
+      setEventPage(0);
+    };
+  }
+
   function chooseFile(event) {
     setFile(event.target.files?.[0] ?? null);
     setMessage(null);
@@ -110,7 +174,7 @@ function App() {
     const selectedLog = uploadedLogs.find((log) => log.upload_id === event.target.value);
     if (selectedLog) {
       setSummary(selectedLog);
-      setEventPage(0);
+      resetFilters();
       setMessage(null);
     }
   }
@@ -170,7 +234,7 @@ function App() {
 
       setUploadedLogs((logs) => [...logs, result]);
       setSummary(result);
-      setEventPage(0);
+      resetFilters();
       setMessage({
         type: "success",
         text: `${result.filename} processed. ${result.event_count} event${result.event_count === 1 ? "" : "s"} found.`,
@@ -354,6 +418,73 @@ function App() {
               </form>
             </div>
 
+            <section className="event-filter-panel" aria-labelledby="event-filter-heading">
+              <div className="event-filter-heading">
+                <div>
+                  <span className="eyebrow">FILTER EVENTS</span>
+                  <h2 id="event-filter-heading">Narrow down event records</h2>
+                </div>
+                <button
+                  type="button"
+                  className="clear-filters-button"
+                  id="clear-filters"
+                  onClick={resetFilters}
+                  disabled={!eventIdFilter && !sourceFilter && !startDateFilter && !endDateFilter}
+                >
+                  Clear filters
+                </button>
+              </div>
+              <div className="event-filter-grid">
+                <div className="event-filter-field">
+                  <label htmlFor="event-id-filter">Event ID</label>
+                  <input
+                    id="event-id-filter"
+                    type="text"
+                    inputMode="numeric"
+                    value={eventIdFilter}
+                    onChange={changeFilter(setEventIdFilter)}
+                    placeholder="Example: 4624"
+                  />
+                </div>
+                <div className="event-filter-field">
+                  <label htmlFor="source-filter">Event source</label>
+                  <select
+                    id="source-filter"
+                    value={sourceFilter}
+                    onChange={changeFilter(setSourceFilter)}
+                  >
+                    <option value="">All sources</option>
+                    {sourceOptions.map((source) => (
+                      <option key={source} value={source}>{source}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="event-filter-field">
+                  <label htmlFor="start-date-filter">Start date</label>
+                  <input
+                    id="start-date-filter"
+                    type="date"
+                    value={startDateFilter}
+                    max={endDateFilter || undefined}
+                    onChange={changeFilter(setStartDateFilter)}
+                  />
+                </div>
+                <div className="event-filter-field">
+                  <label htmlFor="end-date-filter">End date</label>
+                  <input
+                    id="end-date-filter"
+                    type="date"
+                    value={endDateFilter}
+                    min={startDateFilter || undefined}
+                    onChange={changeFilter(setEndDateFilter)}
+                  />
+                </div>
+              </div>
+              <p className="event-filter-result" role="status" aria-live="polite">
+                Showing {filteredEvents.length} of {summary.events.length} events
+              </p>
+            </section>
+
             <section className="summary-card" aria-labelledby="summary-heading">
               <div className="summary-header">
                 <div>
@@ -398,7 +529,7 @@ function App() {
                 </div>
               </div>
 
-              {summary.events.length > 0 ? (
+              {filteredEvents.length > 0 ? (
                 <>
                   <h3 className="event-table-heading" id="event-table-heading">Event details</h3>
                   <div
@@ -483,8 +614,8 @@ function App() {
                     </table>
                     <div className="event-pagination">
                       <span>
-                        Showing {pageStart + 1}–{Math.min(pageStart + EVENTS_PER_PAGE, summary.events.length)} of{" "}
-                        {summary.events.length} events
+                        Showing {pageStart + 1}–{Math.min(pageStart + EVENTS_PER_PAGE, filteredEvents.length)} of{" "}
+                        {filteredEvents.length} events
                       </span>
                       {pageCount > 1 && (
                         <div className="pagination-controls">
@@ -511,7 +642,11 @@ function App() {
                   </div>
                 </>
               ) : (
-                <p className="empty-events">No events were found in this log.</p>
+                <p className="empty-events">
+                  {summary.events.length === 0
+                    ? "No events were found in this log."
+                    : "No events match the selected filters."}
+                </p>
               )}
             </section>
           </>
