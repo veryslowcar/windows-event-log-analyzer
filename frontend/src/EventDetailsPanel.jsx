@@ -1,6 +1,6 @@
 import React from "react";
 
-export default function EventDetailsPanel({ event, onBack }) {
+export default function EventDetailsPanel({ event, formatTimestamp, onBack }) {
   const severity = event.severity || "Unknown";
 
   return (
@@ -31,7 +31,9 @@ export default function EventDetailsPanel({ event, onBack }) {
             <dt>Timestamp</dt>
             <dd>
               {event.timestamp ? (
-                <time className="technical-value" dateTime={event.timestamp}>{event.timestamp}</time>
+                <time className="technical-value" dateTime={event.timestamp}>
+                  {formatTimestamp ? formatTimestamp(event.timestamp) : event.timestamp}
+                </time>
               ) : (
                 "—"
               )}

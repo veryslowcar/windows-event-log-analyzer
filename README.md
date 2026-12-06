@@ -1,6 +1,6 @@
-# Windows Event Log Analyzer
+# LogSentinel
 
-A web application for uploading and analyzing Windows Event Log (`.evtx`) files. (Uploads are limited to 100 MB.)
+A Windows Event Log (`.evtx`) analysis workspace for reviewing event activity, severity, and details. Uploads are limited to 100 MB.
 **BE PATIENT WITH UPLOADS!!!**
 
 ## Planned technology
@@ -14,15 +14,15 @@ A web application for uploading and analyzing Windows Event Log (`.evtx`) files.
 
 ## Current status
 
-The application uploads and summarizes EVTX files, then displays structured event
-summaries in the dashboard. Users can filter events by Event ID, source, and date
-range, or by selecting one or more Error, Warning, and Information severity
-levels. Users can open an event to review its ID, timestamp, source, severity,
-and message. The dashboard shows an updated severity chart with per-level counts
-and percentages. Users can search event descriptions and messages by keyword
-alongside the severity filters. Locally uploaded files are stored in a Docker
-volume. Database storage and deeper event analysis will be added later on as this is just the beginning.
-This is public, and the upload page doesn't require sign-in yet. Files that are uploaded will be lost after refreshing the page or leaving.
+LogSentinel uploads and summarizes EVTX files, then displays event metrics,
+activity over time, severity distribution, and recent records. Users can filter
+by Event ID, source, date range, and multiple severity levels; search event
+descriptions and messages; and inspect detailed event information.
+
+Uploaded files are stored in a Docker volume, while parsed summaries remain in
+the browser session and are lost after refreshing or leaving the page. The
+application is public and does not require sign-in. Persistent sessions and
+database-backed analysis remain planned work.
 
 ## Run the application
 
