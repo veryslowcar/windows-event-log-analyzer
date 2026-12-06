@@ -1,12 +1,12 @@
 import React, { useMemo } from "react";
 
 const SEVERITY_CATEGORIES = [
-  { key: "critical", label: "Critical", color: "#a43838" },
-  { key: "error", label: "Error", color: "#c45b42" },
-  { key: "warning", label: "Warning", color: "#8a5a10" },
-  { key: "information", label: "Information", color: "#276047" },
-  { key: "success", label: "Success", color: "#3d805c" },
-  { key: "other", label: "Other / unknown", color: "#4268d8" },
+  { key: "critical", label: "Critical", color: "var(--severity-critical)" },
+  { key: "error", label: "Error", color: "var(--severity-error)" },
+  { key: "warning", label: "Warning", color: "var(--severity-warning)" },
+  { key: "information", label: "Information", color: "var(--severity-information)" },
+  { key: "success", label: "Success", color: "var(--severity-success)" },
+  { key: "other", label: "Other / unknown", color: "var(--severity-other)" },
 ];
 const ALWAYS_VISIBLE_SEVERITIES = ["error", "warning", "information"];
 
@@ -43,35 +43,31 @@ export default function SeverityDistribution({ events }) {
     .join(", ");
 
   return (
-    <div className="dashboard-overview" role="group" aria-label="Event totals and severity distribution">
+    <div className="severity-visual">
       <div
-        className="dashboard-donut"
+        className={`severity-donut ${total ? "" : "is-empty"}`}
         role="img"
         aria-label={`Severity distribution across ${total.toLocaleString()} events: ${distributionLabel}`}
-        style={{
-          background: total
-            ? `conic-gradient(${gradientStops.join(", ")})`
-            : "conic-gradient(#e8ebf2 0% 100%)",
-        }}
+        style={total ? { background: `conic-gradient(${gradientStops.join(", ")})` } : undefined}
       >
-        <div className="dashboard-donut-center">
-          <span>Total events</span>
+        <div className="severity-donut-center">
           <strong>{total.toLocaleString()}</strong>
+          <span>events</span>
         </div>
       </div>
-      <div className="dashboard-stat-list">
+      <ul className="severity-legend">
         {segments
           .filter(({ key, count }) => count > 0 || ALWAYS_VISIBLE_SEVERITIES.includes(key))
           .map(({ key, label, count, percentage }) => (
-            <div className={`dashboard-stat-row ${key}-stat`} key={key}>
-              <span className="dashboard-stat-swatch" aria-hidden="true" />
-              <span>{label}</span>
-              <span className="dashboard-stat-percentage">{percentage}%</span>
+            <li key={key}>
+              <span className={`severity-legend-swatch severity-${key}`} aria-hidden="true" />
+              <span className="severity-legend-label">{label}</span>
               <strong>{count.toLocaleString()}</strong>
-            </div>
+              <span className="severity-legend-percent">{percentage}%</span>
+            </li>
           ))}
-        {!total && <p className="dashboard-stat-empty">No events match the current filters.</p>}
-      </div>
+        {!total && <li className="severity-legend-empty">No events match the current filters.</li>}
+      </ul>
     </div>
   );
 }
