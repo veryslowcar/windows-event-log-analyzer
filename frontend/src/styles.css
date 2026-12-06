@@ -661,7 +661,7 @@ h1 {
 
 .dashboard-stat-row {
   display: grid;
-  grid-template-columns: 10px minmax(0, 1fr) auto;
+  grid-template-columns: 10px minmax(0, 1fr) 40px auto;
   align-items: center;
   gap: 10px;
   color: #69758b;
@@ -679,10 +679,22 @@ h1 {
   color: #24314c;
   font-size: 13px;
   font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.dashboard-stat-percentage {
+  color: #7b8498;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.critical-stat .dashboard-stat-swatch {
+  background: #a43838;
 }
 
 .error-stat .dashboard-stat-swatch {
-  background: #a43838;
+  background: #c45b42;
 }
 
 .warning-stat .dashboard-stat-swatch {
@@ -695,6 +707,16 @@ h1 {
 
 .other-stat .dashboard-stat-swatch {
   background: #4268d8;
+}
+
+.success-stat .dashboard-stat-swatch {
+  background: #3d805c;
+}
+
+.dashboard-stat-empty {
+  margin: 0;
+  color: #7b8498;
+  font-size: 11px;
 }
 
 .event-table-heading {

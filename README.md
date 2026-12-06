@@ -18,7 +18,8 @@ The application uploads and summarizes EVTX files, then displays structured even
 summaries in the dashboard. Users can filter events by Event ID, source, and date
 range, or by selecting one or more Error, Warning, and Information severity
 levels. Users can open an event to review its ID, timestamp, source, severity,
-and message. Locally uploaded files are stored in a Docker volume. Database
+and message. The dashboard shows an updated severity chart with per-level counts
+and percentages. Locally uploaded files are stored in a Docker volume. Database
 storage and deeper event analysis will be added later on as this is just the beginning.
 This is public, and the upload page doesn't require sign-in yet. Files that are uploaded will be lost after refreshing the page or leaving.
 
