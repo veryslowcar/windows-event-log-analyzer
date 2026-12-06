@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 
 const EVENTS_PER_PAGE = 100;
 const LONG_MESSAGE_THRESHOLD = 240;
+const FILTERABLE_SEVERITIES = ["Error", "Warning", "Information"];
 
 function App() {
   const fileInput = useRef(null);
@@ -18,6 +19,7 @@ function App() {
   const [sourceFilter, setSourceFilter] = useState("");
   const [startDateFilter, setStartDateFilter] = useState("");
   const [endDateFilter, setEndDateFilter] = useState("");
+  const [selectedSeverityFilters, setSelectedSeverityFilters] = useState([]);
 
   useEffect(() => {
     function syncPage() {
@@ -62,6 +64,9 @@ function App() {
       if (sourceFilter && event.source !== sourceFilter) {
         return false;
       }
+      if (selectedSeverityFilters.length && !selectedSeverityFilters.includes(event.severity)) {
+        return false;
+      }
 
       const timestamp = event.timestamp;
       if ((startDateFilter || endDateFilter) && !timestamp) {
@@ -84,7 +89,7 @@ function App() {
 
       return true;
     });
-  }, [summary, eventIdFilter, sourceFilter, startDateFilter, endDateFilter]);
+  }, [summary, eventIdFilter, sourceFilter, startDateFilter, endDateFilter, selectedSeverityFilters]);
 
   const dashboardStats = useMemo(() => {
     if (!summary) {
@@ -154,6 +159,16 @@ function App() {
     setSourceFilter("");
     setStartDateFilter("");
     setEndDateFilter("");
+    setSelectedSeverityFilters([]);
+    setEventPage(0);
+  }
+
+  function toggleSeverityFilter(severity) {
+    setSelectedSeverityFilters((selected) => (
+      selected.includes(severity)
+        ? selected.filter((item) => item !== severity)
+        : [...selected, severity]
+    ));
     setEventPage(0);
   }
 
@@ -429,7 +444,13 @@ function App() {
                   className="clear-filters-button"
                   id="clear-filters"
                   onClick={resetFilters}
-                  disabled={!eventIdFilter && !sourceFilter && !startDateFilter && !endDateFilter}
+                  disabled={
+                    !eventIdFilter
+                    && !sourceFilter
+                    && !startDateFilter
+                    && !endDateFilter
+                    && selectedSeverityFilters.length === 0
+                  }
                 >
                   Clear filters
                 </button>
@@ -479,6 +500,28 @@ function App() {
                     onChange={changeFilter(setEndDateFilter)}
                   />
                 </div>
+                <fieldset className="severity-filter-field">
+                  <legend>Severity</legend>
+                  <div className="severity-filter-options">
+                    {FILTERABLE_SEVERITIES.map((severity) => {
+                      const isSelected = selectedSeverityFilters.includes(severity);
+                      return (
+                        <label
+                          className={`severity-filter-option ${isSelected ? "selected" : ""}`}
+                          key={severity}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={isSelected}
+                            onChange={() => toggleSeverityFilter(severity)}
+                          />
+                          <span className={`severity-filter-dot severity-${severity.toLowerCase()}`} aria-hidden="true" />
+                          <span>{severity}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </fieldset>
               </div>
               <p className="event-filter-result" role="status" aria-live="polite">
                 Showing {filteredEvents.length} of {summary.events.length} events
