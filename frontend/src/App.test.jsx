@@ -235,5 +235,11 @@ describe("LogSentinel event workflows", () => {
     fireEvent.click(screen.getByRole("button", { name: "Back to event table" }));
 
     expect(within(getEventTable()).getByRole("row", { name: /1001/ })).toBeInTheDocument();
+    
   });
+});
+
+
+it("intentionally fails to validate CI failure detection", () => {
+  expect(1 + 1).toBe(3);
 });
