@@ -17,8 +17,9 @@ A web application for uploading and analyzing Windows Event Log (`.evtx`) files.
 The application uploads and summarizes EVTX files, then displays structured event
 summaries in the dashboard. Users can filter events by Event ID, source, and date
 range, or by selecting one or more Error, Warning, and Information severity
-levels. Locally uploaded files are stored in a Docker volume. Database storage
-and deeper event analysis will be added later on as this is just the beginning.
+levels. Users can open an event to review its ID, timestamp, source, severity,
+and message. Locally uploaded files are stored in a Docker volume. Database
+storage and deeper event analysis will be added later on as this is just the beginning.
 This is public, and the upload page doesn't require sign-in yet. Files that are uploaded will be lost after refreshing the page or leaving.
 
 ## Run the application
