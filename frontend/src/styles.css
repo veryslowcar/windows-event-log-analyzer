@@ -170,6 +170,10 @@ input {
   gap: 6px;
 }
 
+.event-search-field {
+  grid-column: span 2;
+}
+
 .event-filter-field label {
   color: #606d82;
   font-size: 11px;
@@ -1162,6 +1166,10 @@ h1 {
 
   .event-filter-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .event-search-field {
+    grid-column: auto;
   }
 
   .dashboard-upload {

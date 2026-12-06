@@ -19,8 +19,9 @@ summaries in the dashboard. Users can filter events by Event ID, source, and dat
 range, or by selecting one or more Error, Warning, and Information severity
 levels. Users can open an event to review its ID, timestamp, source, severity,
 and message. The dashboard shows an updated severity chart with per-level counts
-and percentages. Locally uploaded files are stored in a Docker volume. Database
-storage and deeper event analysis will be added later on as this is just the beginning.
+and percentages. Users can search event descriptions and messages by keyword
+alongside the severity filters. Locally uploaded files are stored in a Docker
+volume. Database storage and deeper event analysis will be added later on as this is just the beginning.
 This is public, and the upload page doesn't require sign-in yet. Files that are uploaded will be lost after refreshing the page or leaving.
 
 ## Run the application

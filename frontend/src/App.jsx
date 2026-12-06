@@ -18,6 +18,7 @@ function App() {
   const [processing, setProcessing] = useState(false);
   const [eventPage, setEventPage] = useState(0);
   const [selectedEvent, setSelectedEvent] = useState(null);
+  const [searchFilter, setSearchFilter] = useState("");
   const [eventIdFilter, setEventIdFilter] = useState("");
   const [sourceFilter, setSourceFilter] = useState("");
   const [startDateFilter, setStartDateFilter] = useState("");
@@ -59,10 +60,25 @@ function App() {
     }
 
     const eventIdFilterValue = eventIdFilter.trim();
+    const searchTerms = searchFilter.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
 
     return summary.events.filter((event) => {
       if (eventIdFilterValue && String(event.event_id ?? "") !== eventIdFilterValue) {
         return false;
+      }
+      if (searchTerms.length) {
+        const searchableValues = [
+          event.event_id,
+          event.source,
+          event.severity,
+          event.channel,
+          event.task_category,
+          event.description,
+          event.message,
+        ].map((value) => String(value ?? "").toLocaleLowerCase());
+        if (!searchTerms.every((term) => searchableValues.some((value) => value.includes(term)))) {
+          return false;
+        }
       }
       if (sourceFilter && event.source !== sourceFilter) {
         return false;
@@ -92,7 +108,7 @@ function App() {
 
       return true;
     });
-  }, [summary, eventIdFilter, sourceFilter, startDateFilter, endDateFilter, selectedSeverityFilters]);
+  }, [summary, searchFilter, eventIdFilter, sourceFilter, startDateFilter, endDateFilter, selectedSeverityFilters]);
 
   const pageCount = Math.ceil(filteredEvents.length / EVENTS_PER_PAGE);
   const pageStart = eventPage * EVENTS_PER_PAGE;
@@ -112,6 +128,7 @@ function App() {
 
   function resetFilters() {
     setSelectedEvent(null);
+    setSearchFilter("");
     setEventIdFilter("");
     setSourceFilter("");
     setStartDateFilter("");
@@ -404,7 +421,8 @@ function App() {
                   id="clear-filters"
                   onClick={resetFilters}
                   disabled={
-                    !eventIdFilter
+                    !searchFilter
+                    && !eventIdFilter
                     && !sourceFilter
                     && !startDateFilter
                     && !endDateFilter
@@ -415,6 +433,16 @@ function App() {
                 </button>
               </div>
               <div className="event-filter-grid">
+                <div className="event-filter-field event-search-field">
+                  <label htmlFor="event-search-filter">Search events</label>
+                  <input
+                    id="event-search-filter"
+                    type="search"
+                    value={searchFilter}
+                    onChange={changeFilter(setSearchFilter)}
+                    placeholder="Search descriptions and messages"
+                  />
+                </div>
                 <div className="event-filter-field">
                   <label htmlFor="event-id-filter">Event ID</label>
                   <input
