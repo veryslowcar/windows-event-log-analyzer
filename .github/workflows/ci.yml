@@ -111,6 +111,108 @@ jobs:
         with:
           project_id: ${{ vars.GCP_PROJECT_ID }}
 
+      - name: Diagnose Cloud Build source bucket access
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          active_account="$(gcloud auth list --filter=status:ACTIVE --format='value(account)')"
+          if [[ -z "$active_account" ]]; then
+            echo "::error::No active Google Cloud account is configured."
+            exit 1
+          fi
+          echo "::notice::Active Google Cloud account: ${active_account}"
+
+          active_project="$(gcloud config get-value project 2>/dev/null)"
+          if [[ "$active_project" != "$GCP_PROJECT_ID" ]]; then
+            echo "::error::Active gcloud project '${active_project}' does not match GCP_PROJECT_ID '${GCP_PROJECT_ID}'."
+            exit 1
+          fi
+          echo "::notice::Active Google Cloud project: ${active_project}"
+
+          if ! build_service_account="$(gcloud builds get-default-service-account \
+            --project="$GCP_PROJECT_ID" \
+            --region="$GCP_REGION")"; then
+            echo "::error::Could not determine the default Cloud Build execution service account."
+            exit 1
+          fi
+          if [[ -z "$build_service_account" ]]; then
+            echo "::error::Cloud Build returned an empty default execution service account."
+            exit 1
+          fi
+          echo "::notice::Default Cloud Build execution account: ${build_service_account}"
+
+          staging_bucket="${GCP_PROJECT_ID}_cloudbuild"
+          bucket_describe_access=1
+          if ! gcloud storage buckets describe "gs://${staging_bucket}" \
+            --format='value(name)' >/dev/null; then
+            echo "::warning::The active account '${active_account}' cannot describe the Cloud Build staging bucket 'gs://${staging_bucket}'. Check storage.buckets.get access and bucket IAM conditions."
+            bucket_describe_access=0
+          else
+            echo "::notice::Cloud Build staging bucket is accessible: gs://${staging_bucket}"
+          fi
+
+          if ! access_token="$(gcloud auth print-access-token)"; then
+            echo "::error::Could not obtain an access token for the active Google Cloud account."
+            exit 1
+          fi
+          if [[ -z "$access_token" ]]; then
+            echo "::error::Could not obtain an access token for the active Google Cloud account."
+            exit 1
+          fi
+
+          if ! permission_response="$(
+            printf 'header = "Authorization: Bearer %s"\n' "$access_token" |
+              curl --config - --fail --silent --show-error \
+                --connect-timeout 10 --max-time 30 --get \
+                --data-urlencode "permissions=storage.buckets.get" \
+                --data-urlencode "permissions=storage.objects.create" \
+                --data-urlencode "permissions=storage.objects.get" \
+                --data-urlencode "permissions=storage.objects.list" \
+                --data-urlencode "permissions=storage.objects.update" \
+                --data-urlencode "permissions=storage.objects.delete" \
+                "https://storage.googleapis.com/storage/v1/b/${staging_bucket}/iam/testPermissions"
+          )"; then
+            unset access_token
+            echo "::error::Could not query effective Cloud Storage permissions for the active account on 'gs://${staging_bucket}'."
+            exit 1
+          fi
+          unset access_token
+          if ! jq -e '(.permissions // []) | type == "array"' \
+            <<<"$permission_response" >/dev/null; then
+            echo "::error::Cloud Storage returned an unexpected permission-check response for 'gs://${staging_bucket}'."
+            exit 1
+          fi
+
+          missing_required=()
+          for permission in storage.buckets.get storage.objects.create; do
+            if jq -e --arg permission "$permission" \
+              '(.permissions // []) | index($permission) != null' \
+              <<<"$permission_response" >/dev/null; then
+              echo "::notice::Active account has ${permission} on gs://${staging_bucket}."
+            else
+              echo "::error::Active account '${active_account}' is missing ${permission} on gs://${staging_bucket}."
+              missing_required+=("$permission")
+            fi
+          done
+
+          for permission in storage.objects.get storage.objects.list storage.objects.update storage.objects.delete; do
+            if jq -e --arg permission "$permission" \
+              '(.permissions // []) | index($permission) != null' \
+              <<<"$permission_response" >/dev/null; then
+              echo "::notice::Active account also has ${permission} on gs://${staging_bucket}."
+            else
+              echo "::warning::Active account lacks ${permission} on gs://${staging_bucket}. This is not implied by Storage Object Creator; verify the exact source-staging requirements and the Cloud Build execution account's bindings."
+            fi
+          done
+
+          if (( ${#missing_required[@]} > 0 || bucket_describe_access == 0 )); then
+            echo "::error::The active account failed a required Cloud Build staging-bucket access check."
+            exit 1
+          fi
+
+          echo "::notice::These checks cover the active submitter only. Verify source-object read access for the Cloud Build execution account '${build_service_account}' separately."
+
       - name: Build and deploy backend
         shell: bash
         run: |

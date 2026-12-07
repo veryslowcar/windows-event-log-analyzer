@@ -81,11 +81,17 @@ Configure IAM for both identities; they may be different service accounts:
 Before enabling deployments, verify the Cloud Build execution service account
 configured for the project and the source-staging bucket used by
 `gcloud builds submit` (commonly `<PROJECT_ID>_cloudbuild`). The default build
-account and its permissions vary by project; if using a user-managed account,
-grant the source-read permission on the staging bucket rather than broad
-project-wide Storage roles. Also confirm the bucket can be created or accessed
-by Cloud Build. The actual build account, bucket, and IAM bindings must be
-checked in Google Cloud; they cannot be determined from repository files.
+account and its permissions vary by project. In particular, the Compute Engine
+default service account is not automatically granted the legacy Cloud Build
+Service Account role. The execution account must be able to read the staged
+source archive; `roles/storage.objectViewer` provides that access. The workflow
+diagnostic checks the GitHub submitter's bucket metadata and object permissions,
+but does not impersonate the build account or prove its effective permissions.
+Verify that account's bucket bindings separately in Google Cloud and grant only
+the required source-staging access, rather than broad project-wide Storage
+roles. Also confirm the bucket can be accessed by Cloud Build. The actual build
+account, bucket, and IAM bindings must be checked in Google Cloud; they cannot
+be determined from repository files.
 
 Before enabling this workflow, ensure any existing automatic Cloud Build
 triggers on `main` that deploy these services are disabled or manual-only, so
