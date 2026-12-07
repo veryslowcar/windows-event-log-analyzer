@@ -239,7 +239,3 @@ describe("LogSentinel event workflows", () => {
   });
 });
 
-
-it("intentionally fails to validate CI failure detection", () => {
-  expect(1 + 1).toBe(3);
-});
