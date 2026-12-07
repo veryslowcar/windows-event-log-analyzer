@@ -21,6 +21,7 @@ backend/uploads/
 .vscode/
 .DS_Store
 Thumbs.db
+gha-creds-*.json
 
 # Documentation stays local and is not committed.
 /docs/
