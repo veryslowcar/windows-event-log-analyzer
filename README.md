@@ -1,7 +1,10 @@
 # LogSentinel
 
 A Windows Event Log (`.evtx`) analysis workspace for reviewing event activity, severity, and details. Uploads are limited to 100 MB.
-**BE PATIENT WITH UPLOADS!!!**
+
+[Access LogSentinel](https://windows-event-log-web-970856322553.us-central1.run.app/)
+
+Note: Please be patient when uploading files as processing will take some time.
 
 ## Features
 
@@ -23,24 +26,17 @@ A Windows Event Log (`.evtx`) analysis workspace for reviewing event activity, s
 - **CI/CD:** Github Actions
 - **Deployment:** Google Cloud Run, deployed with Google Cloud Build
 
-## Run tests and build the frontend
+## Run Locally
 
-Install the backend test dependencies and run the backend tests from the
-repository root:
-
-```bash
-python -m pip install -r backend/requirements-dev.txt
-python -m pytest backend/tests
-```
-
-Build the frontend:
+Make sure Docker is installed and running.
 
 ```bash
-cd frontend
-npm ci
-npm test
-npm run build
+git clone https://github.com/veryslowcar/windows-event-log-analyzer.git
+cd windows-event-log-analyzer
+docker compose up --build
 ```
+
+Access the application at https://localhost:5173.
 
 ## Deploy to Google Cloud Run
 
